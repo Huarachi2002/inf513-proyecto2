@@ -6,6 +6,9 @@ use App\Http\Controllers\BotInteractionController;
 use App\Http\Controllers\CargoController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ConfigurationController;
+use App\Http\Controllers\Moodle\MoodleCatalogController;
+use App\Http\Controllers\Moodle\MoodleChatController;
+use App\Http\Controllers\Moodle\MoodleTicketController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageVisitController;
 use App\Http\Controllers\PriorityController;
@@ -30,6 +33,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('/login', [AuthController::class, 'login']);
+
+Route::prefix('moodle')->middleware(['moodle.token', 'throttle:120,1'])->group(function () {
+    Route::post('/chat', [MoodleChatController::class, 'store']);
+    Route::get('/priorities', [MoodleCatalogController::class, 'priorities']);
+    Route::get('/categories', [MoodleCatalogController::class, 'categories']);
+    Route::post('/tickets', [MoodleTicketController::class, 'store']);
+});
 
 // Contador global de accesos por página/vista (público para todos los usuarios y vistas)
 Route::post('/page-visits/track', [PageVisitController::class, 'track']);

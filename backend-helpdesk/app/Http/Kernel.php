@@ -66,5 +66,6 @@ class Kernel extends HttpKernel
         'admin' => \App\Http\Middleware\EnsureIsAdmin::class,
         'staff' => \App\Http\Middleware\EnsureIsStaff::class,
         'log.access' => \App\Http\Middleware\LogAccessMiddleware::class,
+        'moodle.token' => \App\Http\Middleware\EnsureMoodleToken::class,
     ];
 }

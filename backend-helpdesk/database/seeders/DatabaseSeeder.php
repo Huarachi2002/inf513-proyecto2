@@ -241,6 +241,7 @@ class DatabaseSeeder extends Seeder
         // 6. CONFIGURACIONES INSTITUCIONALES (PK natural: clave)
         // =====================================================================
         $this->call(ConfiguracionSeeder::class);
+        $this->call(FaqSeeder::class);
 
         // =====================================================================
         // 7. TICKETS BASE DE DEMO (solo si la tabla está vacía)

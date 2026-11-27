@@ -16,6 +16,7 @@ class BotInteraction extends Model
 
     protected $fillable = [
         'usuario_ci',
+        'faq_id',
         'intencion',
         'consulta',
         'respuesta',
@@ -77,5 +78,10 @@ class BotInteraction extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'usuario_ci', 'ci');
+    }
+
+    public function faq()
+    {
+        return $this->belongsTo(Faq::class, 'faq_id');
     }
 }
