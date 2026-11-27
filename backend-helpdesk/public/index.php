@@ -5,6 +5,26 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+function stripSubdirectoryPrefix()
+{
+    $scriptName = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '';
+    $isNestedFrontController = preg_match('#^(.*?)(?:/backend-helpdesk)?/public/index\.php$#', $scriptName, $matches);
+
+    if (! $isNestedFrontController || $matches[1] === '') {
+        return;
+    }
+
+    $prefix = $matches[1];
+    $uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+
+    if (strpos($uri, $prefix.'/') === 0 || $uri === $prefix) {
+        $remainingUri = substr($uri, strlen($prefix));
+        $_SERVER['REQUEST_URI'] = $remainingUri === false || $remainingUri === '' ? '/' : $remainingUri;
+    }
+}
+
+stripSubdirectoryPrefix();
+
 /*
 |--------------------------------------------------------------------------
 | Check If The Application Is Under Maintenance
