@@ -15,4 +15,3 @@ export const getPendingReassignments = () => api.get('/tickets/reassignments/pen
 // Relevamiento (movimiento vertical en la Estructura Organizacional)
 export const getEscalationOptions    = (ticketId) => api.get(`/tickets/${ticketId}/escalation-options`)
 export const escalateTicket          = (ticketId, data) => api.post(`/tickets/${ticketId}/escalate`, data)
-export const returnTicket            = (ticketId, data) => api.post(`/tickets/${ticketId}/return`, data)

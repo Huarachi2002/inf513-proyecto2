@@ -7,7 +7,6 @@ export {
   rejectReassignmentSchema,
   ticketStatusUpdateSchema,
   escalateTicketSchema,
-  createReturnTicketSchema,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
 } from './ticketSchema.js'

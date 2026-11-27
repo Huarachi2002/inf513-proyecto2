@@ -127,7 +127,6 @@ class Configuracion extends Model
             'TICKET_SIN_RESPUESTA'       => 'sin_respuesta',
             'RESPUESTA_TICKET'           => 'respuesta_ticket',
             'TICKET_RELEVADO'            => 'relevamiento',
-            'TICKET_DEVUELTO'            => 'relevamiento',
         ];
 
         $normalizedChannel = ($channel === 'in_app' || $channel === 'inapp') ? 'inapp' : 'email';

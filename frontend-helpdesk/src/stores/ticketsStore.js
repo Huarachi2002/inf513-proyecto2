@@ -10,7 +10,6 @@ import {
   rejectReassignment as apiRejectReassignment,
   getEscalationOptions,
   escalateTicket,
-  returnTicket,
 } from '../api/tickets.js'
 
 // Normaliza errores de la API (validación 422 o reglas de negocio) en un Error con mensaje legible
@@ -180,18 +179,6 @@ export const useTicketsStore = create((set, get) => ({
       return data
     } catch (e) {
       throw toEnrichedError(e, 'Error al relevar el ticket')
-    }
-  },
-
-  returnToPrevious: async (ticketId, instrucciones, destinoUsuarioId = null) => {
-    try {
-      const payload = { instrucciones }
-      if (destinoUsuarioId) payload.destino_usuario_id = destinoUsuarioId
-      const { data } = await returnTicket(ticketId, payload)
-      if (data.data) set({ ticket: data.data })
-      return data
-    } catch (e) {
-      throw toEnrichedError(e, 'Error al devolver el ticket')
     }
   },
 }))

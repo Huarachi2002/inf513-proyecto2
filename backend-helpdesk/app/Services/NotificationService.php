@@ -226,7 +226,7 @@ class NotificationService
     }
 
     /**
-     * PROCESO 5: Relevamiento (ascendente/descendente) o Devolución de un ticket.
+     * PROCESO 5: Relevamiento (ascendente/descendente) de un ticket.
      * - In-App + Email: usuario receptor.
      * - In-App: responsable anterior y jefes de la cadena superior del cargo destino.
      * - Email + In-App (mensaje genérico, sin datos internos): solicitante del ticket.
@@ -238,12 +238,10 @@ class NotificationService
         $movimiento->loadMissing(['cargoDestino']);
         $cargo = $movimiento->cargoDestino;
 
-        $esDevolucion = $movimiento->tipo_origen === Asignacion::TIPO_DEVOLUCION;
-        $tipoNotif = $esDevolucion ? Notificacion::TIPO_TICKET_DEVUELTO : Notificacion::TIPO_TICKET_RELEVADO;
+        $tipoNotif = Notificacion::TIPO_TICKET_RELEVADO;
         $accion = match ($movimiento->tipo_origen) {
             Asignacion::TIPO_RELEVAMIENTO_ASCENDENTE  => 'relevado a un nivel superior',
-            Asignacion::TIPO_RELEVAMIENTO_DESCENDENTE => 'relevado a un nivel inferior',
-            default                                   => 'devuelto al nivel anterior',
+            default                                   => 'relevado a un nivel inferior',
         };
         $cargoTxt = $cargo ? "{$cargo->nombre} (Nivel {$cargo->nivel})" : 'otro nivel';
         $datos = [
@@ -260,8 +258,8 @@ class NotificationService
             $this->createInApp(
                 $receptor,
                 $tipoNotif,
-                ($esDevolucion ? 'Ticket devuelto a tu cargo: ' : 'Ticket relevado a tu cargo: ') . $ticket->codigo,
-                "{$actor->name} te ha {$accion} el ticket {$ticket->codigo}. " . ($esDevolucion ? 'Instrucciones: ' : 'Motivo: ') . $movimiento->motivo_solicitud,
+                'Ticket relevado a tu cargo: ' . $ticket->codigo,
+                "{$actor->name} te ha {$accion} el ticket {$ticket->codigo}. " . 'Motivo: ' . $movimiento->motivo_solicitud,
                 $ticket->id,
                 $datos
             );

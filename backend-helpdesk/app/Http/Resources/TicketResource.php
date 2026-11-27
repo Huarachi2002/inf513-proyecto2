@@ -217,11 +217,6 @@ class TicketResource extends JsonResource
                             'aprobador'       => $aprobador ? ['id' => $aprobador->id, 'name' => $aprobador->name] : null,
                             'rechazador'      => $rechazador ? ['id' => $rechazador->id, 'name' => $rechazador->name] : null,
                         ],
-                        'cargo_origen'        => $a->cargo_origen_codigo ? [
-                            'codigo' => $a->cargo_origen_codigo,
-                            'nombre' => $a->cargoOrigen?->nombre,
-                            'nivel'  => $a->cargoOrigen?->nivel,
-                        ] : null,
                         'cargo_destino'       => $a->cargo_destino_codigo ? [
                             'codigo' => $a->cargo_destino_codigo,
                             'nombre' => $a->cargoDestino?->nombre,
@@ -247,14 +242,10 @@ class TicketResource extends JsonResource
                 $tiposVerticales = \App\Models\Asignacion::TIPOS_VERTICALES;
 
                 $blocked = $user ? $service->blockedReason($this->resource, $user) : 'Usuario no autenticado.';
-                $return = $user ? $service->getReturnInfo($this->resource, $user) : ['can_return' => false, 'reason' => null, 'destino' => null];
 
                 return [
                     'can_escalate'       => $blocked === null,
                     'blocked_reason'     => $blocked,
-                    'can_return'         => (bool) $return['can_return'],
-                    'return_reason'      => $return['reason'],
-                    'return_destino'     => $return['destino'],
                     'ultimo_movimiento'  => ($activa && in_array($activa->tipo_origen, $tiposVerticales, true)) ? [
                         'id'            => $activa->id,
                         'tipo'          => $activa->tipo_origen,

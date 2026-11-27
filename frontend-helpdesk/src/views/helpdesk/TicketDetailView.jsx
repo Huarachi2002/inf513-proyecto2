@@ -896,8 +896,8 @@ export default function TicketDetailView() {
               </div>
             )}
 
-            {/* Banner del último Relevamiento / Devolución */}
-            <EscalationBanner ticket={ticket} onReturn={() => setEscalationMode('return')} />
+            {/* Banner del último Relevamiento */}
+            <EscalationBanner ticket={ticket} />
 
             {/* Agente Asignado */}
             <div className="surface-card">
@@ -1417,7 +1417,7 @@ export default function TicketDetailView() {
         </div>
       )}
 
-      {/* Modales de Relevamiento y Devolución */}
+      {/* Modales de Relevamiento */}
       <EscalationModals ticket={ticket} mode={escalationMode} onClose={() => setEscalationMode(null)} />
 
       {/* Modal para Rechazar Solicitud de Reasignación (Admin) */}

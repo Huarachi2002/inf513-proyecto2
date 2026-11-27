@@ -73,11 +73,10 @@ Route::middleware(['auth:sanctum', 'log.access'])->group(function () {
     Route::post('/tickets/{id}/reassignments/{requestId}/approve', [TicketController::class, 'approveReassignment']);
     Route::post('/tickets/{id}/reassignments/{requestId}/reject', [TicketController::class, 'rejectReassignment']);
 
-    // Relevamiento (movimiento vertical en la Estructura Organizacional) y devolución
+    // Relevamiento (movimiento vertical en la Estructura Organizacional)
     Route::middleware('staff')->group(function () {
         Route::get('/tickets/{id}/escalation-options', [TicketEscalationController::class, 'options']);
         Route::post('/tickets/{id}/escalate', [TicketEscalationController::class, 'escalate']);
-        Route::post('/tickets/{id}/return', [TicketEscalationController::class, 'returnTicket']);
     });
 
     // Auditoria de Interacciones (Bot)

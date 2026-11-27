@@ -79,7 +79,6 @@ class TicketMessageController extends Controller
             'solicitudReasignacionPendiente.participantes.usuario.cargo',
             'asignaciones.participantes.usuario.rol',
             'asignaciones.participantes.usuario.cargo',
-            'asignaciones.cargoOrigen',
             'asignaciones.cargoDestino',
             'mensajes.usuario.rol',
         ]);

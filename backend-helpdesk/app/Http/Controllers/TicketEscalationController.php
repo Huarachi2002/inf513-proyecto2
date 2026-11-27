@@ -10,7 +10,7 @@ use App\Services\TicketEscalationService;
 use Illuminate\Http\Request;
 
 /**
- * Relevamiento (movimiento vertical) y devolución de tickets en la Estructura Organizacional.
+ * Relevamiento (movimiento vertical) de tickets en la Estructura Organizacional.
  */
 class TicketEscalationController extends Controller
 {
@@ -22,7 +22,7 @@ class TicketEscalationController extends Controller
     }
 
     /**
-     * Niveles y usuarios disponibles para relevar el ticket, más la información de devolución.
+     * Niveles y usuarios disponibles para relevar el ticket.
      */
     public function options(Request $request, $id)
     {
@@ -30,10 +30,7 @@ class TicketEscalationController extends Controller
         $user = $request->user();
 
         return response()->json([
-            'data' => array_merge(
-                $this->service->getOptions($ticket, $user),
-                ['devolucion' => $this->service->getReturnInfo($ticket, $user)]
-            ),
+            'data' => $this->service->getOptions($ticket, $user),
         ]);
     }
 
@@ -76,42 +73,6 @@ class TicketEscalationController extends Controller
         ]);
     }
 
-    /**
-     * Devolver el ticket al nivel anterior.
-     */
-    public function returnTicket(Request $request, $id)
-    {
-        $validated = $request->validate([
-            'instrucciones'      => 'required|string|min:10|max:2000',
-            'destino_usuario_id' => 'nullable|string|exists:usuarios,ci',
-        ], [
-            'instrucciones.required' => 'Las instrucciones para la devolución son obligatorias.',
-            'instrucciones.min'      => 'Describe las instrucciones con al menos 10 caracteres.',
-        ]);
-
-        $ticket = Ticket::with(['assignee.cargo', 'solicitudReasignacionPendiente'])->findOrFail($id);
-
-        try {
-            $movimiento = $this->service->returnToPrevious(
-                $ticket,
-                $request->user(),
-                trim($validated['instrucciones']),
-                isset($validated['destino_usuario_id']) ? (string) $validated['destino_usuario_id'] : null
-            );
-        } catch (TicketEscalationException $e) {
-            return response()->json(['message' => $e->getMessage(), 'error' => $e->getErrorCode()], 422);
-        }
-
-        $movimiento->load(['participantes.usuario', 'cargoDestino']);
-        $tecnicoDestino = $movimiento->tecnicoDestino();
-
-        return response()->json([
-            'message'     => "Ticket devuelto a {$tecnicoDestino?->name} ({$movimiento->cargoDestino?->nombre}).",
-            'action_type' => $movimiento->tipo_origen,
-            'data'        => $this->ticketResource($ticket->codigo),
-        ]);
-    }
-
     private function ticketResource(string $ticketCodigo): TicketResource
     {
         return new TicketResource(Ticket::with([
@@ -125,7 +86,6 @@ class TicketEscalationController extends Controller
             'solicitudReasignacionPendiente.participantes.usuario.cargo',
             'asignaciones.participantes.usuario.rol',
             'asignaciones.participantes.usuario.cargo',
-            'asignaciones.cargoOrigen',
             'asignaciones.cargoDestino',
             'mensajes.usuario.rol',
         ])->findOrFail($ticketCodigo));

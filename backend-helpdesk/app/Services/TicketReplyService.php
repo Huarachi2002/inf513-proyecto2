@@ -95,7 +95,6 @@ class TicketReplyService
             ]);
 
             if ($targetStatus) {
-                // Lanza InvalidStateTransitionException si no es válida → rollback del mensaje.
                 $ticket->transitionTo($targetStatus, $author, $this->historyComment($author, $emisor, $targetStatus, $canal));
             } else {
                 // Sin cambio de estado: igual se marca la actividad del ticket.

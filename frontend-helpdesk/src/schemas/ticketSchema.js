@@ -104,25 +104,3 @@ export const escalateTicketSchema = z.object({
     .min(10, 'Describe el motivo del relevamiento con al menos 10 caracteres.')
     .max(2000, 'El motivo no puede exceder los 2000 caracteres.'),
 })
-
-export function createReturnTicketSchema(requiresTarget) {
-  return z
-    .object({
-      instrucciones: z
-        .string({ error: 'Las instrucciones de la devolución son obligatorias.' })
-        .trim()
-        .min(1, 'Las instrucciones de la devolución son obligatorias.')
-        .min(10, 'Describe las instrucciones con al menos 10 caracteres.')
-        .max(2000, 'Las instrucciones no pueden exceder los 2000 caracteres.'),
-      destino_usuario_id: z.union([z.number(), z.string(), z.null()]).optional(),
-    })
-    .superRefine((data, ctx) => {
-      if (requiresTarget && !data.destino_usuario_id) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['destino_usuario_id'],
-          message: 'El responsable anterior ya no está disponible: selecciona a otra persona de su cargo.',
-        })
-      }
-    })
-}

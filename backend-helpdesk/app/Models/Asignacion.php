@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Operación de asignación, reasignación, relevamiento o devolución de un ticket.
+ * Operación de asignación, reasignación, o relevamiento de un ticket.
  * Sus participantes se almacenan en la tabla intermedia `usuario_asignacion` (PK: asignacion_id, usuario_ci).
  */
 class Asignacion extends Model
@@ -23,7 +23,6 @@ class Asignacion extends Model
     public const TIPO_REASIGNACION_DIRECTA     = 'REASIGNACION_DIRECTA';
     public const TIPO_RELEVAMIENTO_ASCENDENTE  = 'RELEVAMIENTO_ASCENDENTE';
     public const TIPO_RELEVAMIENTO_DESCENDENTE = 'RELEVAMIENTO_DESCENDENTE';
-    public const TIPO_DEVOLUCION               = 'DEVOLUCION';
 
     public const TIPOS_RELEVAMIENTO = [
         self::TIPO_RELEVAMIENTO_ASCENDENTE,
@@ -33,7 +32,6 @@ class Asignacion extends Model
     public const TIPOS_VERTICALES = [
         self::TIPO_RELEVAMIENTO_ASCENDENTE,
         self::TIPO_RELEVAMIENTO_DESCENDENTE,
-        self::TIPO_DEVOLUCION,
     ];
 
     protected $table = 'asignacion';
@@ -47,7 +45,6 @@ class Asignacion extends Model
         'tipo_origen',
         'motivo_solicitud',
         'motivo_resolucion',
-        'cargo_origen_codigo',
         'cargo_destino_codigo',
         'fecha_creacion',
         'fecha_resolucion',
@@ -73,11 +70,6 @@ class Asignacion extends Model
         return $this->belongsToMany(User::class, 'usuario_asignacion', 'asignacion_id', 'usuario_ci', 'id', 'ci')
             ->using(UsuarioAsignacion::class)
             ->withPivot(['rol_participacion', 'fecha_accion']);
-    }
-
-    public function cargoOrigen()
-    {
-        return $this->belongsTo(Cargo::class, 'cargo_origen_codigo', 'codigo');
     }
 
     public function cargoDestino()

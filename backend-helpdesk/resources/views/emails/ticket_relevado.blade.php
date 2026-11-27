@@ -25,10 +25,7 @@
         </div>
     @else
         <p class="message">
-            @if($esDevolucion)
-                <strong>{{ $actorName }}</strong> te ha <strong>devuelto</strong> el ticket <strong>{{ $ticket->codigo }}</strong>
-                para que continúes con su atención.
-            @elseif($tipo === 'RELEVAMIENTO_ASCENDENTE')
+            @if($tipo === 'RELEVAMIENTO_ASCENDENTE')
                 <strong>{{ $actorName }}</strong> ha <strong>relevado</strong> el ticket <strong>{{ $ticket->codigo }}</strong>
                 a tu cargo (nivel superior). Ahora eres el responsable de su atención.
             @else
@@ -64,7 +61,7 @@
 
         @if(!empty($motivo))
             <div style="background-color: #fffbeb; border-left: 4px solid #d97706; padding: 12px 16px; border-radius: 4px; font-size: 13px; margin-bottom: 20px;">
-                <strong style="color: #b45309;">{{ $esDevolucion ? 'Instrucciones:' : 'Motivo del Relevamiento:' }}</strong><br>
+                <strong style="color: #b45309;">Motivo del Relevamiento:</strong><br>
                 {{ $motivo }}
             </div>
         @endif

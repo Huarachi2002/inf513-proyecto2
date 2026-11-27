@@ -79,7 +79,6 @@ class TicketCreationService
                 ? 'Asignación automática multi-criterio: ' . $rationale['summary']
                 : 'Asignación técnica automática al crear el ticket.',
             'motivo_resolucion'    => null,
-            'cargo_origen_codigo'  => null,
             'cargo_destino_codigo' => $agent->cargo_codigo,
             'fecha_creacion'       => $now,
             'fecha_resolucion'     => $now,

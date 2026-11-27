@@ -22,7 +22,6 @@ use Illuminate\Support\Facades\Log;
  * - El destino lo elige quien releva (nivel + usuario), sin filtros de categoría/prioridad.
  * - Sin saltar niveles, salvo Administradores o `relevamiento_permitir_saltar_niveles = true`.
  * - Es inmediato: el receptor queda como responsable en el acto.
- * - La devolución regresa el ticket a quien lo tenía antes del último relevamiento.
  */
 class TicketEscalationService
 {
@@ -231,102 +230,6 @@ class TicketEscalationService
     }
 
     // ---------------------------------------------------------------------
-    // Devolución
-    // ---------------------------------------------------------------------
-
-    /**
-     * Información para devolver el ticket al nivel anterior (a quien lo tenía antes del último relevamiento).
-     */
-    public function getReturnInfo(Ticket $ticket, User $user): array
-    {
-        $info = ['can_return' => false, 'reason' => null, 'destino' => null, 'cargo' => null, 'alternativas' => []];
-
-        if ($reason = $this->blockedReason($ticket, $user)) {
-            $info['reason'] = $reason;
-            return $info;
-        }
-
-        $activa = $ticket->asignacionActiva()
-            ->with(['participantes.usuario.cargo', 'participantes.usuario.rol', 'cargoOrigen'])
-            ->first();
-
-        if (!$activa || !in_array($activa->tipo_origen, Asignacion::TIPOS_RELEVAMIENTO, true)) {
-            $info['reason'] = 'Solo se puede devolver un ticket que llegó por relevamiento.';
-            return $info;
-        }
-
-        $tecnico = $activa->tecnicoOrigen();
-        $cargo = $activa->cargoOrigen;
-
-        if (!$tecnico) {
-            $anterior = $this->asignacionAnterior($activa);
-            if ($anterior) {
-                $anterior->loadMissing(['participantes.usuario.cargo', 'participantes.usuario.rol', 'cargoDestino']);
-                $tecnico = $anterior->tecnicoDestino();
-                $cargo = $cargo ?? $anterior->cargoDestino;
-            }
-        }
-
-        if (!$tecnico && !$cargo) {
-            $info['reason'] = 'No se encontró al responsable anterior del ticket.';
-            return $info;
-        }
-
-        if ($tecnico) {
-            $tecnico->loadMissing(['cargo', 'rol']);
-        }
-        $cargo = $cargo ?? $tecnico?->cargo;
-        $info['cargo'] = $cargo ? $this->cargoSummary($cargo) : null;
-
-        $tecnicoValido = $tecnico && $tecnico->activo && $tecnico->isStaff() && $tecnico->cargo;
-
-        if ($tecnicoValido) {
-            $info['destino'] = $this->userSummary($tecnico);
-        } elseif ($cargo) {
-            // El responsable anterior ya no está disponible: se ofrece al personal activo de su cargo.
-            $info['alternativas'] = User::where('cargo_codigo', $cargo->codigo)
-                ->where('activo', true)
-                ->get()
-                ->map(fn (User $u) => $this->userSummary($u))
-                ->values()
-                ->all();
-        }
-
-        $info['can_return'] = $tecnicoValido || !empty($info['alternativas']);
-        if (!$info['can_return']) {
-            $info['reason'] = 'El responsable anterior no está disponible y su cargo no tiene personal activo.';
-        }
-
-        return $info;
-    }
-
-    /**
-     * Devuelve el ticket a quien lo tenía antes del último relevamiento.
-     */
-    public function returnToPrevious(Ticket $ticket, User $actor, string $instrucciones, ?string $destinoCi = null): Asignacion
-    {
-        $info = $this->getReturnInfo($ticket, $actor);
-        if (!$info['can_return']) {
-            throw new TicketEscalationException($info['reason'] ?? 'No se puede devolver el ticket.', 'return_not_allowed');
-        }
-
-        if ($info['destino']) {
-            $destino = User::with(['cargo', 'rol'])->findOrFail($info['destino']['ci'] ?? $info['destino']['id']);
-        } else {
-            $permitidos = collect($info['alternativas'])->pluck('id')->all();
-            if (!$destinoCi || !in_array($destinoCi, $permitidos, true)) {
-                throw new TicketEscalationException(
-                    'El responsable anterior ya no está disponible. Selecciona a otra persona de su mismo cargo.',
-                    'return_target_required'
-                );
-            }
-            $destino = $this->validDestino($destinoCi);
-        }
-
-        return $this->moverTicket($ticket, $actor, $destino, Asignacion::TIPO_DEVOLUCION, $instrucciones);
-    }
-
-    // ---------------------------------------------------------------------
     // Núcleo del movimiento
     // ---------------------------------------------------------------------
 
@@ -345,7 +248,6 @@ class TicketEscalationService
                 'tipo_origen'          => $tipo,
                 'motivo_solicitud'     => $motivo,
                 'motivo_resolucion'    => null,
-                'cargo_origen_codigo'  => $cargoOrigen?->codigo,
                 'cargo_destino_codigo' => $cargoDestino->codigo,
                 'fecha_creacion'       => $now,
                 'fecha_resolucion'     => $now,
@@ -373,21 +275,18 @@ class TicketEscalationService
         $etiqueta = [
             Asignacion::TIPO_RELEVAMIENTO_ASCENDENTE  => 'Relevamiento ascendente',
             Asignacion::TIPO_RELEVAMIENTO_DESCENDENTE => 'Relevamiento descendente',
-            Asignacion::TIPO_DEVOLUCION               => 'Devolución al nivel anterior',
         ][$tipo];
 
         $origenTxt = $anterior
             ? "{$anterior->name} (" . ($cargoOrigen?->nombre ?? 'sin cargo') . ($cargoOrigen ? ", Nivel {$cargoOrigen->nivel}" : '') . ')'
             : 'Sin asignar';
         $destinoTxt = "{$destino->name} ({$cargoDestino->nombre}, Nivel {$cargoDestino->nivel})";
-        $campoMotivo = $tipo === Asignacion::TIPO_DEVOLUCION ? 'Instrucciones' : 'Motivo';
-
         TicketHistory::create([
             'ticket_codigo'   => $ticket->codigo,
             'usuario_ci'      => $actor->ci,
             'estado_anterior' => $ticket->status,
             'estado_nuevo'    => $ticket->status,
-            'comentarios'     => "{$etiqueta}: {$origenTxt} → {$destinoTxt}. {$campoMotivo}: {$motivo}",
+            'comentarios'     => "{$etiqueta}: {$origenTxt} → {$destinoTxt}. Motivo: {$motivo}",
         ]);
 
         try {
@@ -419,18 +318,6 @@ class TicketEscalationService
             $ticket->nivel_relevamiento = $valor;
             $ticket->save();
         }
-    }
-
-    /**
-     * Asignación aprobada inmediatamente anterior a $activa.
-     */
-    public function asignacionAnterior(Asignacion $activa): ?Asignacion
-    {
-        return Asignacion::where('ticket_codigo', $activa->ticket_codigo)
-            ->where('id', '<', $activa->id)
-            ->where('estado', Asignacion::ESTADO_APROBADA)
-            ->orderByDesc('id')
-            ->first();
     }
 
     // ---------------------------------------------------------------------

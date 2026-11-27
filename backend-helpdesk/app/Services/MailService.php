@@ -271,7 +271,7 @@ class MailService
     }
 
     /**
-     * Notificación de Relevamiento / Devolución de ticket.
+     * Notificación de Relevamiento de ticket.
      * - Receptor: detalle completo (quién lo relevó, cargo destino y motivo).
      * - Solicitante: aviso genérico sin datos internos de la estructura.
      */
@@ -282,15 +282,13 @@ class MailService
 
         $sender = $this->getSender();
         $actionUrl = $this->getFrontendUrl() . '/tickets/' . $ticket->id;
-        $esDevolucion = $movimiento->tipo_origen === Asignacion::TIPO_DEVOLUCION;
 
         if (!empty($receptor->correo) && $receptor->id !== $actor->id) {
             $data = [
-                'subject'       => ($esDevolucion ? '[Ticket Devuelto] ' : '[Ticket Relevado] ') . "Ticket {$ticket->codigo}",
+                'subject'       => '[Ticket Relevado] ' . "Ticket {$ticket->codigo}",
                 'recipientName' => $receptor->name,
                 'ticket'        => $ticket,
                 'esSolicitante' => false,
-                'esDevolucion'  => $esDevolucion,
                 'tipo'          => $movimiento->tipo_origen,
                 'actorName'     => $actor->name,
                 'cargo'         => $movimiento->cargoDestino,
@@ -306,7 +304,6 @@ class MailService
                 'recipientName' => $solicitante->name,
                 'ticket'        => $ticket,
                 'esSolicitante' => true,
-                'esDevolucion'  => $esDevolucion,
                 'actionUrl'     => $actionUrl,
             ];
             $this->sendMailSafe('emails.ticket_relevado', $data, $solicitante->correo, $solicitante->name, $data['subject'], $sender);

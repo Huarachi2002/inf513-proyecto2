@@ -13,7 +13,6 @@ import {
   IconInfoCircle,
   IconMessageReply,
   IconArrowsVertical,
-  IconArrowBackUp,
 } from '@tabler/icons-react'
 import { useNotificationsStore } from '../stores/notificationsStore.js'
 import './NotificationBell.css'
@@ -113,8 +112,6 @@ export default function NotificationBell() {
         return <IconMessageReply size={16} className="notif-icon-ticket" />
       case 'TICKET_RELEVADO':
         return <IconArrowsVertical size={16} className="notif-icon-reminder" />
-      case 'TICKET_DEVUELTO':
-        return <IconArrowBackUp size={16} className="notif-icon-reassign" />
       default:
         return <IconTicket size={16} className="notif-icon-ticket" />
     }

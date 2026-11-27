@@ -3,7 +3,6 @@ import {
   IconArrowsVertical,
   IconArrowBigUpLines,
   IconArrowBigDownLines,
-  IconArrowBackUp,
   IconAlertCircle,
   IconInfoCircle,
   IconSitemap,
@@ -14,7 +13,7 @@ import {
 import { Skeleton } from 'primereact/skeleton'
 import { useTicketsStore } from '../stores/ticketsStore.js'
 import { useToast } from '../context/ToastContext.jsx'
-import { escalateTicketSchema, createReturnTicketSchema, validateSchema } from '../schemas/index.js'
+import { escalateTicketSchema, validateSchema } from '../schemas/index.js'
 import './TicketEscalation.css'
 
 /**
@@ -22,9 +21,9 @@ import './TicketEscalation.css'
  * RELEVAMIENTO DE TICKETS (movimiento vertical en la Estructura Organizacional)
  * ==============================================================================
  * - EscalationButton: botón "Relevar Ticket" junto a la reasignación.
- * - EscalationBanner: aviso del último relevamiento/devolución + botón "Devolver".
+ * - EscalationBanner: aviso del último relevamiento.
  * - CargoActualLine: cargo y nivel del responsable actual.
- * - EscalationModals: modales de relevamiento y de devolución.
+ * - EscalationModals: modal de relevamiento.
  * La regla de negocio vive en el backend (bloque `escalation` del TicketResource).
  * ==============================================================================
  */
@@ -32,7 +31,6 @@ import './TicketEscalation.css'
 const TIPO_LABELS = {
   RELEVAMIENTO_ASCENDENTE: 'Ticket relevado desde un nivel inferior',
   RELEVAMIENTO_DESCENDENTE: 'Ticket relevado desde un nivel superior',
-  DEVOLUCION: 'Ticket devuelto al nivel anterior',
 }
 
 function formatDateTime(value) {
@@ -49,7 +47,7 @@ function formatDateTime(value) {
 }
 
 export function isEscalationHistory(comment = '') {
-  return /^(Relevamiento (ascendente|descendente)|Devolución al nivel anterior):/.test(comment)
+  return /^(Relevamiento (ascendente|descendente)):/.test(comment)
 }
 
 // ------------------------------------------------------------------------------
@@ -95,16 +93,15 @@ export function CargoActualLine({ ticket }) {
 // ------------------------------------------------------------------------------
 // Banner del último movimiento vertical
 // ------------------------------------------------------------------------------
-export function EscalationBanner({ ticket, onReturn }) {
+export function EscalationBanner({ ticket }) {
   const escalation = ticket?.escalation
   const mov = escalation?.ultimo_movimiento
   if (!mov) return null
 
-  const isReturn = mov.tipo === 'DEVOLUCION'
-  const Icon = isReturn ? IconArrowBackUp : mov.tipo === 'RELEVAMIENTO_ASCENDENTE' ? IconArrowBigUpLines : IconArrowBigDownLines
+  const Icon = mov.tipo === 'RELEVAMIENTO_ASCENDENTE' ? IconArrowBigUpLines : IconArrowBigDownLines
 
   return (
-    <div className={`escalation-banner ${isReturn ? 'is-return' : ''}`}>
+    <div className="escalation-banner">
       <div className="escalation-banner-title">
         <Icon size={18} />
         <span>{TIPO_LABELS[mov.tipo] || 'Movimiento de nivel'}</span>
@@ -113,7 +110,7 @@ export function EscalationBanner({ ticket, onReturn }) {
 
       <div className="escalation-banner-grid">
         <div>
-          <span className="b-label">{isReturn ? 'Devuelto por:' : 'Relevado por:'}</span>
+          <span className="b-label">Relevado por:</span>
           <span className="b-val">{mov.realizado_por || '—'}</span>
         </div>
         <div>
@@ -127,20 +124,10 @@ export function EscalationBanner({ ticket, onReturn }) {
           </div>
         )}
         <div className="full">
-          <span className="b-label">{isReturn ? 'Instrucciones:' : 'Motivo:'}</span>
+          <span className="b-label">Motivo:</span>
           <span className="b-val escalation-quote">"{mov.motivo}"</span>
         </div>
       </div>
-
-      {escalation.can_return && (
-        <button type="button" className="btn-escalation-return" onClick={onReturn}>
-          <IconArrowBackUp size={16} />
-          <span>
-            Devolver al nivel anterior
-            {escalation.return_destino ? ` (${escalation.return_destino.name})` : ''}
-          </span>
-        </button>
-      )}
     </div>
   )
 }
@@ -150,11 +137,7 @@ export function EscalationBanner({ ticket, onReturn }) {
 // ------------------------------------------------------------------------------
 export function EscalationModals({ ticket, mode, onClose }) {
   if (!ticket || !mode) return null
-  return mode === 'return' ? (
-    <ReturnModal ticket={ticket} onClose={onClose} />
-  ) : (
-    <EscalateModal ticket={ticket} onClose={onClose} />
-  )
+  return <EscalateModal ticket={ticket} onClose={onClose} />
 }
 
 function ModalShell({ title, subtitle, onClose, busy, children, footer, wide = false }) {
@@ -427,163 +410,6 @@ function EscalateModal({ ticket, onClose }) {
                 </div>
               )}
             </>
-          )}
-        </>
-      )}
-    </ShellWithTicket>
-  )
-}
-
-function ReturnModal({ ticket, onClose }) {
-  const fetchEscalationOptions = useTicketsStore((s) => s.fetchEscalationOptions)
-  const returnToPrevious = useTicketsStore((s) => s.returnToPrevious)
-  const { showToast } = useToast()
-
-  const [info, setInfo] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
-  const [destinoId, setDestinoId] = useState(null)
-  const [instrucciones, setInstrucciones] = useState('')
-  const [fieldErrors, setFieldErrors] = useState({})
-  const [submitError, setSubmitError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-    fetchEscalationOptions(ticket.id)
-      .then((data) => alive && setInfo(data?.devolucion || null))
-      .catch((err) => alive && setLoadError(err.message))
-      .finally(() => alive && setLoading(false))
-    return () => {
-      alive = false
-    }
-  }, [ticket.id, fetchEscalationOptions])
-
-  const requiresTarget = Boolean(info && !info.destino)
-
-  const handleSubmit = async () => {
-    const validation = validateSchema(createReturnTicketSchema(requiresTarget), {
-      instrucciones,
-      destino_usuario_id: destinoId,
-    })
-    if (!validation.success) {
-      setFieldErrors(validation.fieldErrors)
-      return
-    }
-    setSubmitting(true)
-    setSubmitError('')
-    try {
-      const res = await returnToPrevious(ticket.id, validation.data.instrucciones, requiresTarget ? destinoId : null)
-      showToast({ severity: 'success', summary: 'Ticket Devuelto', detail: res.message, life: 4500 })
-      onClose()
-    } catch (err) {
-      setSubmitError(err.message)
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const footer = (
-    <>
-      <button type="button" className="btn-secondary" disabled={submitting} onClick={onClose}>
-        Cancelar
-      </button>
-      <button
-        type="button"
-        className="btn-primary btn-escalate-confirm"
-        disabled={submitting || !info?.can_return}
-        onClick={handleSubmit}
-      >
-        <IconArrowBackUp size={16} />
-        <span>{submitting ? 'Devolviendo...' : 'Devolver Ticket'}</span>
-      </button>
-    </>
-  )
-
-  return (
-    <ShellWithTicket title="Devolver al Nivel Anterior" ticket={ticket} onClose={onClose} busy={submitting} footer={footer}>
-      {loading ? (
-        <div className="escalation-loading">
-          <Skeleton height="60px" />
-        </div>
-      ) : loadError ? (
-        <div className="reassign-error-alert">
-          <IconAlertCircle size={16} />
-          <span>{loadError}</span>
-        </div>
-      ) : !info?.can_return ? (
-        <div className="reassign-error-alert">
-          <IconAlertCircle size={16} />
-          <span>{info?.reason || 'No es posible devolver este ticket.'}</span>
-        </div>
-      ) : (
-        <>
-          <div className="escalation-current">
-            <span className="b-label">El ticket regresará a</span>
-            {info.destino ? (
-              <div>
-                {info.cargo && <span className="escalation-level-pill">Nivel {info.cargo.nivel}</span>}
-                <b>{info.destino.name}</b>
-                {info.cargo && <span className="text-muted"> · {info.cargo.nombre}</span>}
-              </div>
-            ) : (
-              <div className="text-muted">
-                El responsable anterior ya no está disponible. Selecciona a otra persona de su cargo
-                {info.cargo ? ` (${info.cargo.nombre})` : ''}:
-              </div>
-            )}
-          </div>
-
-          {requiresTarget && (
-            <div className="form-group mt-3">
-              {info.alternativas.map((u) => (
-                <label key={u.id} className={`escalation-user-row ${destinoId === u.id ? 'is-selected' : ''}`}>
-                  <input
-                    type="radio"
-                    name="return-target"
-                    checked={destinoId === u.id}
-                    onChange={() => {
-                      setDestinoId(u.id)
-                      setFieldErrors((p) => ({ ...p, destino_usuario_id: '' }))
-                    }}
-                  />
-                  <div className="escalation-user-info">
-                    <b>{u.name}</b>
-                    <small>{u.email}</small>
-                  </div>
-                </label>
-              ))}
-              {fieldErrors.destino_usuario_id && (
-                <span className="field-error-text">{fieldErrors.destino_usuario_id}</span>
-              )}
-            </div>
-          )}
-
-          <div className="form-group mt-3">
-            <label className="form-label" htmlFor="return-instrucciones">
-              Instrucciones para continuar la atención: *
-            </label>
-            <textarea
-              id="return-instrucciones"
-              rows={3}
-              maxLength={2000}
-              value={instrucciones}
-              className={`textarea-field ${fieldErrors.instrucciones ? 'input-invalid' : ''}`}
-              placeholder="Ej. Se aprobó el cambio de configuración; procede a aplicarlo y confirma con el usuario..."
-              onChange={(e) => {
-                setInstrucciones(e.target.value)
-                if (fieldErrors.instrucciones) setFieldErrors((p) => ({ ...p, instrucciones: '' }))
-                if (submitError) setSubmitError('')
-              }}
-            />
-            {fieldErrors.instrucciones && <span className="field-error-text">{fieldErrors.instrucciones}</span>}
-          </div>
-
-          {submitError && (
-            <div className="reassign-error-alert">
-              <IconAlertCircle size={16} />
-              <span>{submitError}</span>
-            </div>
           )}
         </>
       )}

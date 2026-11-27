@@ -24,7 +24,6 @@ class TicketController extends Controller
         $descripcion = $validated['descripcion'] ?? $validated['description'];
         $catId = $validated['categoria_id'] ?? $validated['category_id'] ?? 1;
 
-        // Determinar prioridad (PK natural: codigo)
         $prioridadCodigo = $validated['prioridad_codigo'] ?? $validated['prioridad_id'] ?? null;
         if (!$prioridadCodigo) {
             $prioridadCode = $validated['priority'] ?? 'medium';
@@ -32,7 +31,6 @@ class TicketController extends Controller
             $prioridadCodigo = $pModel ? $pModel->codigo : 'medium';
         }
 
-        // Generar código único atómico vía secuencia PostgreSQL (ej: TCK-026)
         $codigo = Ticket::generarSiguienteCodigo();
 
         DB::beginTransaction();
@@ -65,7 +63,6 @@ class TicketController extends Controller
                     'tipo_origen'          => Asignacion::TIPO_AUTOMATICA,
                     'motivo_solicitud'     => $motivo,
                     'motivo_resolucion'    => null,
-                    'cargo_origen_codigo'  => null,
                     'cargo_destino_codigo' => $agent->cargo_codigo,
                     'fecha_creacion'       => $now,
                     'fecha_resolucion'     => $now,
@@ -197,7 +194,6 @@ class TicketController extends Controller
             'solicitudReasignacionPendiente.participantes.usuario.cargo',
             'asignaciones.participantes.usuario.rol',
             'asignaciones.participantes.usuario.cargo',
-            'asignaciones.cargoOrigen',
             'asignaciones.cargoDestino',
             'mensajes.usuario.rol',
         ])->findOrFail($id);
@@ -429,7 +425,6 @@ class TicketController extends Controller
                     'tipo_origen'          => Asignacion::TIPO_REASIGNACION_DIRECTA,
                     'motivo_solicitud'     => $motivo ?: 'Reasignación directa por Dirección.',
                     'motivo_resolucion'    => $motivo ?: 'Reasignación directa por Dirección.',
-                    'cargo_origen_codigo'  => $oldAssignee?->cargo_codigo,
                     'cargo_destino_codigo' => $newAgent->cargo_codigo,
                     'fecha_creacion'       => $now,
                     'fecha_resolucion'     => $now,
@@ -470,8 +465,7 @@ class TicketController extends Controller
                 'solicitudReasignacionPendiente.participantes.usuario.cargo',
                 'asignaciones.participantes.usuario.rol',
                 'asignaciones.participantes.usuario.cargo',
-                'asignaciones.cargoOrigen',
-                'asignaciones.cargoDestino',
+                    'asignaciones.cargoDestino',
             ]);
 
             return response()->json([
@@ -513,7 +507,6 @@ class TicketController extends Controller
                 'tipo_origen'          => Asignacion::TIPO_SOLICITUD_REASIGNACION,
                 'motivo_solicitud'     => $motivo,
                 'motivo_resolucion'    => null,
-                'cargo_origen_codigo'  => $actual?->cargo_codigo ?? $user->cargo_codigo,
                 'cargo_destino_codigo' => $newAgent->cargo_codigo,
                 'fecha_creacion'       => $now,
                 'fecha_resolucion'     => null,
@@ -549,7 +542,6 @@ class TicketController extends Controller
             'solicitudReasignacionPendiente.participantes.usuario.cargo',
             'asignaciones.participantes.usuario.rol',
             'asignaciones.participantes.usuario.cargo',
-            'asignaciones.cargoOrigen',
             'asignaciones.cargoDestino',
         ]);
 
@@ -654,7 +646,6 @@ class TicketController extends Controller
             'solicitudReasignacionPendiente.participantes.usuario.cargo',
             'asignaciones.participantes.usuario.rol',
             'asignaciones.participantes.usuario.cargo',
-            'asignaciones.cargoOrigen',
             'asignaciones.cargoDestino',
         ]);
 
@@ -722,7 +713,6 @@ class TicketController extends Controller
             'solicitudReasignacionPendiente.participantes.usuario.cargo',
             'asignaciones.participantes.usuario.rol',
             'asignaciones.participantes.usuario.cargo',
-            'asignaciones.cargoOrigen',
             'asignaciones.cargoDestino',
         ]);
 

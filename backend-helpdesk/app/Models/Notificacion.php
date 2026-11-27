@@ -45,7 +45,6 @@ class Notificacion extends Model
     public const TIPO_TICKET_SIN_RESPUESTA   = 'TICKET_SIN_RESPUESTA';
     public const TIPO_RESPUESTA_TICKET       = 'RESPUESTA_TICKET';
     public const TIPO_TICKET_RELEVADO        = 'TICKET_RELEVADO';
-    public const TIPO_TICKET_DEVUELTO        = 'TICKET_DEVUELTO';
 
     public function getUsuarioIdAttribute()
     {
