@@ -43,8 +43,4 @@
         <strong>Descripción:</strong><br>
         {{ $ticket->descripcion }}
     </div>
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Ver Ticket en la Plataforma</a>
-    </div>
 @endsection
