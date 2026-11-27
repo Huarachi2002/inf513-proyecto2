@@ -1,0 +1,567 @@
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dashboard-page .page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.dashboard-page .page-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   NIVEL 1: KPIs Ejecutivos con Sparklines y Contexto (Rejilla 4 columnas)
+   ========================================================================== */
+.dashboard-page .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 1180px) {
+  .dashboard-page .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-page .kpi-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard-page .kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.08);
+}
+
+.dashboard-page .kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dashboard-page .kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dashboard-page .kpi-icon-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dashboard-page .bg-blue    { background: var(--kpi-tickets-bg); color: var(--kpi-tickets-icon); }
+.dashboard-page .bg-amber   { background: var(--kpi-frt-bg);     color: var(--kpi-frt-icon); }
+.dashboard-page .bg-emerald { background: var(--kpi-mttr-bg);    color: var(--kpi-mttr-icon); }
+.dashboard-page .bg-purple  { background: var(--kpi-bot-bg);     color: var(--kpi-bot-icon); }
+
+.dashboard-page .kpi-mid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.dashboard-page .kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.05;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-page .kpi-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dashboard-page .kpi-subtext {
+  font-size: 0.71875rem;
+  color: var(--text-subtle);
+}
+
+.dashboard-page .kpi-subtext b {
+  color: var(--text-body);
+}
+
+.dashboard-page .skeleton-card {
+  min-height: 124px;
+  justify-content: center;
+}
+
+.dashboard-page .skeleton-text {
+  flex: 1;
+}
+
+.dashboard-page .mb-2 {
+  margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   SISTEMA DE REJILLA DE 12 COLUMNAS (Nivel 2 y Nivel 3)
+   ========================================================================== */
+.dashboard-page .analytics-grid-12,
+.dashboard-page .dashboard-sections-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dashboard-page .col-span-7 { grid-column: span 7; }
+.dashboard-page .col-span-6 { grid-column: span 6; }
+.dashboard-page .col-span-5 { grid-column: span 5; }
+
+@media (max-width: 1080px) {
+  .dashboard-page .col-span-7,
+  .dashboard-page .col-span-6,
+  .dashboard-page .col-span-5 {
+    grid-column: span 12;
+  }
+}
+
+/* Segmented Toggle / Tabs internos */
+.dashboard-page .ux-segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.dashboard-page .ux-segment-btn {
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.dashboard-page .ux-segment-btn:hover {
+  color: var(--text-main);
+}
+
+.dashboard-page .ux-segment-btn.is-active {
+  background: var(--surface-card);
+  color: var(--color-primary-700);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   NIVEL 2: Tarjetas Analíticas
+   ========================================================================== */
+.dashboard-page .chart-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-page .chart-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dashboard-page .chart-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dashboard-page .chart-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-page .chart-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.dashboard-page .chart-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.dashboard-page .text-blue { color: var(--color-primary-600); }
+
+.dashboard-page .chart-body {
+  height: 290px;
+  position: relative;
+}
+
+.dashboard-page .chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-subtle);
+  font-size: 0.8125rem;
+}
+
+/* Dona + Micro-tabla con barras integradas */
+.dashboard-page .donut-micro-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-page .donut-wrap {
+  position: relative;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dashboard-page .donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.dashboard-page .donut-total {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-page .donut-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.dashboard-page .estado-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dashboard-page .estado-item {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.dashboard-page .estado-item:hover {
+  border-color: var(--color-primary-300);
+  background: var(--surface-card);
+}
+
+.dashboard-page .estado-item.is-selected {
+  border-color: var(--color-primary-500);
+  background: var(--color-primary-50);
+}
+
+.dashboard-page .estado-item-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78125rem;
+}
+
+.dashboard-page .estado-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dashboard-page .estado-name {
+  flex: 1;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.dashboard-page .estado-count {
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-page .estado-pct {
+  color: var(--text-muted);
+  min-width: 34px;
+  text-align: right;
+  font-size: 0.71875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-page .estado-bar-track {
+  width: 100%;
+  height: 4px;
+  background: var(--color-slate-200);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.dashboard-page .estado-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* ==========================================================================
+   NIVEL 3: Metas (Bullet Charts) y Accesos / Salud con Tabs
+   ========================================================================== */
+.dashboard-page .section-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dashboard-page .section-header-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dashboard-page .section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-page .section-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--surface-muted);
+  color: var(--color-primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dashboard-page .section-title {
+  font-size: 0.96875rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.dashboard-page .section-desc-inline {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.dashboard-page .bullets-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Actions Grid */
+.dashboard-page .actions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-page .action-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  background: var(--surface-app);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-page .action-card:hover {
+  background: var(--surface-card);
+  border-color: var(--color-primary-400);
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+}
+
+.dashboard-page .action-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dashboard-page .icon-blue    { background: var(--color-primary-100); color: var(--color-primary-600); }
+.dashboard-page .icon-purple  { background: var(--color-purple-100);  color: var(--color-purple-600); }
+.dashboard-page .icon-emerald { background: var(--color-success-100); color: var(--color-success-600); }
+
+.dashboard-page .action-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-page .action-title {
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.dashboard-page .action-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.dashboard-page .action-arrow {
+  color: var(--text-subtle);
+  transition: transform 0.2s, color 0.2s;
+}
+
+.dashboard-page .action-card:hover .action-arrow {
+  color: var(--color-primary-600);
+  transform: translateX(3px);
+}
+
+/* Health status list */
+.dashboard-page .health-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-page .health-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface-app);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.dashboard-page .health-status-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dashboard-page .health-status-icon.success {
+  background: var(--color-success-50);
+  color: var(--color-success-600);
+}
+
+.dashboard-page .health-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-page .health-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.dashboard-page .health-sub {
+  font-size: 0.71875rem;
+  color: var(--text-muted);
+}
+
+.dashboard-page .drawer-desc-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--text-body);
+}
