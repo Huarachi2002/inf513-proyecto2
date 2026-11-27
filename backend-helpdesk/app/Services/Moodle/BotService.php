@@ -89,7 +89,7 @@ class BotService
     private function removeHiddenTerms(string $reply): string
     {
         $sentences = preg_split('/(?<=[.!?])\s+/u', $reply, -1, PREG_SPLIT_NO_EMPTY);
-        $allowed = array_filter($sentences, fn (string $sentence) => preg_match(self::HIDDEN_TERMS_PATTERN, $sentence) !== 1);
+        $allowed = array_filter($sentences, fn(string $sentence) => preg_match(self::HIDDEN_TERMS_PATTERN, $sentence) !== 1);
 
         return trim(implode(' ', $allowed));
     }
@@ -130,7 +130,7 @@ class BotService
     private function buildSystemPrompt(array $history, Collection $faqs): string
     {
         $faqList = $faqs
-            ->map(fn (Faq $faq) => "[id {$faq->id}] P: {$faq->pregunta}\nR: {$faq->respuesta}")
+            ->map(fn(Faq $faq) => "[id {$faq->id}] P: {$faq->pregunta}\nR: {$faq->respuesta}")
             ->implode("\n\n");
 
         return <<<PROMPT

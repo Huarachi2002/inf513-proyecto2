@@ -100,10 +100,12 @@ class TicketCreationService
 
     private function notifyTicketCreated(Ticket $ticket): void
     {
-        try {
-            app(NotificationService::class)->notifyTicketCreated($ticket);
-        } catch (\Throwable $error) {
-            Log::warning('Error al emitir notificaciones de creación de ticket: ' . $error->getMessage());
-        }
+        app()->terminating(function () use ($ticket) {
+            try {
+                app(NotificationService::class)->notifyTicketCreated($ticket);
+            } catch (\Throwable $error) {
+                Log::warning('Error al emitir notificaciones de creación de ticket: ' . $error->getMessage());
+            }
+        });
     }
 }
