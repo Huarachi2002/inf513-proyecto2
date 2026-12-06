@@ -1,0 +1,15 @@
+{
+  "name": "local_chatbot",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "ts": "tsc",
+    "ts:watch": "tsc --watch",
+    "amd": "cd ../../.. && NODE_PATH=$PWD/node_modules npx grunt amd --root=public/local/chatbot",
+    "build": "tsc && npm run amd",
+    "package": "npm run build && ./package.sh"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
