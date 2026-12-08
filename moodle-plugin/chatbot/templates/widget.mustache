@@ -1,0 +1,154 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_chatbot/widget
+
+    Floating support chat widget.
+
+    Context variables required for this template:
+    * welcome - First bot message.
+    * error - Generic error text.
+    * title - Panel title.
+    * maxlength - Max message length.
+    * userid - Current user id.
+    * ticketok, ticketerror, ticketinvalidci, ticketinvalidemail, ticketfieldrequired, ticketfieldselect, ticketfixfields, ticketrestart, ticketrestartprompt, ticketselect, ticketcta - Contact form messages.
+
+    Example context (json):
+    {
+        "welcome": "Hi! How can we help you today?",
+        "error": "Something went wrong.",
+        "title": "Support",
+        "maxlength": 1000,
+        "userid": 2,
+        "ticketok": "Thanks, we will contact you.",
+        "ticketerror": "Could not send.",
+        "ticketinvalidci": "Enter a valid ID number.",
+        "ticketinvalidemail": "Enter a valid email.",
+        "ticketfieldrequired": "This field is required.",
+        "ticketfieldselect": "Select an option.",
+        "ticketfixfields": "Check the highlighted fields.",
+        "ticketrestart": "Start over",
+        "ticketrestartprompt": "Do you want to start a new conversation?",
+        "ticketselect": "Select…",
+        "ticketcta": "Open a support ticket"
+    }
+}}
+<div id="local-chatbot" class="local-chatbot" data-region="local-chatbot" data-welcome="{{welcome}}" data-error="{{error}}" data-userid="{{userid}}"
+     data-ticket-ok="{{ticketok}}" data-ticket-error="{{ticketerror}}" data-invalid-ci="{{ticketinvalidci}}" data-invalid-email="{{ticketinvalidemail}}" data-field-required="{{ticketfieldrequired}}" data-field-select="{{ticketfieldselect}}" data-fix-fields="{{ticketfixfields}}" data-restart="{{ticketrestart}}" data-restart-prompt="{{ticketrestartprompt}}" data-select-label="{{ticketselect}}" data-ticket-cta="{{ticketcta}}">
+    <span class="local-chatbot-pulse" aria-hidden="true"></span>
+    <button type="button" class="local-chatbot-launcher" data-action="toggle"
+            aria-expanded="false" aria-controls="local-chatbot-panel" aria-label="{{#str}}launcher, local_chatbot{{/str}}">
+        <i class="fa-solid fa-robot local-chatbot-ico local-chatbot-ico-open" aria-hidden="true"></i>
+        <span class="local-chatbot-badge" aria-hidden="true"></span>
+    </button>
+    <section id="local-chatbot-panel" class="local-chatbot-panel" data-region="panel" hidden
+             aria-label="{{title}}">
+        <span class="local-chatbot-hero" aria-hidden="true"><i class="fa-solid fa-robot"></i></span>
+        <header class="local-chatbot-header">
+            <span class="local-chatbot-avatar" aria-hidden="true"></span>
+            <span class="local-chatbot-heading">
+                <span class="local-chatbot-title">{{title}}</span>
+                <span class="local-chatbot-status">{{#str}}online, local_chatbot{{/str}}</span>
+            </span>
+            <button type="button" class="local-chatbot-hbtn" data-action="reset"
+                    aria-label="{{#str}}reset, local_chatbot{{/str}}" title="{{#str}}reset, local_chatbot{{/str}}">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="local-chatbot-hbtn" data-action="toggle"
+                    aria-label="{{#str}}close, local_chatbot{{/str}}" title="{{#str}}close, local_chatbot{{/str}}">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="local-chatbot-messages" data-region="messages" role="log" aria-live="polite"></div>
+        <form class="local-chatbot-ticket" data-region="ticket" hidden novalidate>
+            <p class="local-chatbot-ticket-title">{{#str}}ticketintro, local_chatbot{{/str}}</p>
+            <div class="local-chatbot-ticket-field" data-field="firstname">
+                <label for="local-chatbot-ticket-firstname">{{#str}}ticketfirstname, local_chatbot{{/str}}</label>
+                <input type="text" id="local-chatbot-ticket-firstname" name="firstname" maxlength="100">
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="lastname">
+                <label for="local-chatbot-ticket-lastname">{{#str}}ticketlastname, local_chatbot{{/str}}</label>
+                <input type="text" id="local-chatbot-ticket-lastname" name="lastname" maxlength="100">
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="email">
+                <label for="local-chatbot-ticket-email">{{#str}}ticketemail, local_chatbot{{/str}}</label>
+                <input type="email" id="local-chatbot-ticket-email" name="email" >
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="usertype">
+                <span class="local-chatbot-ticket-label" id="local-chatbot-ticket-usertype-label">{{#str}}ticketusertype, local_chatbot{{/str}}</span>
+                <div class="local-chatbot-segment" role="radiogroup" aria-labelledby="local-chatbot-ticket-usertype-label" data-control="usertype">
+                    <input type="hidden" name="usertype">
+                    <button type="button" role="radio" aria-checked="false" class="local-chatbot-segment-option" data-segment-option data-value="teacher">{{#str}}usertype_teacher, local_chatbot{{/str}}</button>
+                    <button type="button" role="radio" aria-checked="false" class="local-chatbot-segment-option" data-segment-option data-value="student">{{#str}}usertype_student, local_chatbot{{/str}}</button>
+                </div>
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="priorityid">
+                <span class="local-chatbot-ticket-label" id="local-chatbot-ticket-priority-label">{{#str}}ticketpriority, local_chatbot{{/str}}</span>
+                <div class="local-chatbot-select" data-control="priorityid" data-select>
+                    <input type="hidden" name="priorityid">
+                    <button type="button" class="local-chatbot-select-trigger" data-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-labelledby="local-chatbot-ticket-priority-label"><span data-select-label>{{ticketselect}}</span></button>
+                    <ul class="local-chatbot-select-list" role="listbox" data-select-list hidden></ul>
+                </div>
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="categoryid">
+                <span class="local-chatbot-ticket-label" id="local-chatbot-ticket-category-label">{{#str}}ticketcategory, local_chatbot{{/str}}</span>
+                <div class="local-chatbot-select" data-control="categoryid" data-select>
+                    <input type="hidden" name="categoryid">
+                    <button type="button" class="local-chatbot-select-trigger" data-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-labelledby="local-chatbot-ticket-category-label"><span data-select-label>{{ticketselect}}</span></button>
+                    <ul class="local-chatbot-select-list" role="listbox" data-select-list hidden></ul>
+                </div>
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="subject">
+                <label for="local-chatbot-ticket-subject">{{#str}}ticketsubject, local_chatbot{{/str}}</label>
+                <input type="text" id="local-chatbot-ticket-subject" name="subject" maxlength="150">
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="ci">
+                <label for="local-chatbot-ticket-ci">{{#str}}ticketci, local_chatbot{{/str}}</label>
+                <input type="text" id="local-chatbot-ticket-ci" name="ci" maxlength="30" autocomplete="off">
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <div class="local-chatbot-ticket-field" data-field="description">
+                <label for="local-chatbot-ticket-description">{{#str}}ticketdescription, local_chatbot{{/str}}</label>
+                <textarea id="local-chatbot-ticket-description" name="description" rows="4" maxlength="2000"></textarea>
+                <p class="local-chatbot-field-error" data-field-error hidden></p>
+            </div>
+            <p class="local-chatbot-ticket-error" data-region="ticket-error" role="alert" hidden></p>
+            <div class="local-chatbot-ticket-actions">
+                <button type="button" class="local-chatbot-ticket-cancel" data-action="ticket-cancel">{{#str}}ticketcancel, local_chatbot{{/str}}</button>
+                <button type="submit" class="local-chatbot-ticket-submit">{{#str}}ticketsend, local_chatbot{{/str}}</button>
+            </div>
+        </form>
+        <div class="local-chatbot-contact">
+            <button type="button" class="local-chatbot-contact-link" data-action="contact">{{#str}}contactlink, local_chatbot{{/str}}</button>
+        </div>
+        <form class="local-chatbot-form" data-region="form">
+            <label class="sr-only visually-hidden" for="local-chatbot-input">{{#str}}inputlabel, local_chatbot{{/str}}</label>
+            <input type="text" id="local-chatbot-input" maxlength="{{maxlength}}" autocomplete="off"
+                   placeholder="{{#str}}inputplaceholder, local_chatbot{{/str}}">
+            <button type="submit" class="local-chatbot-send" aria-label="{{#str}}send, local_chatbot{{/str}}">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+            </button>
+        </form>
+    </section>
+</div>

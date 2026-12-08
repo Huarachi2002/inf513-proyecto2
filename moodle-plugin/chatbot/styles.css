@@ -1,0 +1,767 @@
+.local-chatbot {
+    --lc: #0f6cbf;
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1040;
+    font-family: inherit;
+}
+
+/* Launcher: circular robot button. */
+.local-chatbot .local-chatbot-launcher {
+    appearance: none;
+    -webkit-appearance: none;
+    text-shadow: none;
+    font: inherit;
+    line-height: 1;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--lc) 70%, #fff), var(--lc) 70%);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.local-chatbot-launcher:hover {
+    transform: scale(1.08) rotate(-4deg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.local-chatbot-launcher:focus-visible,
+.local-chatbot-send:focus-visible,
+.local-chatbot-hbtn:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--lc);
+}
+
+.local-chatbot-ico {
+    grid-area: 1 / 1;
+    font-size: 1.7rem;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+.local-chatbot.is-open .local-chatbot-launcher,
+.local-chatbot.is-closing .local-chatbot-launcher {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.local-chatbot.is-open .local-chatbot-launcher,
+.local-chatbot.is-closing .local-chatbot-launcher {
+    transition: none;
+}
+
+.local-chatbot-launcher:active {
+    transform: scale(0.94);
+}
+
+.local-chatbot-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--lc);
+    opacity: 0.45;
+    pointer-events: none;
+    animation: local-chatbot-pulse 2.4s ease-out infinite;
+}
+
+.local-chatbot-badge {
+    position: absolute;
+    top: 0.1rem;
+    right: 0.1rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #fff;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s;
+}
+
+.local-chatbot.is-open .local-chatbot-badge,
+.local-chatbot.is-closing .local-chatbot-badge {
+    transform: scale(0);
+    transition: none;
+}
+
+/* Halo stays off until the launcher is back, otherwise a ring grows out of the shrinking panel. */
+.local-chatbot.is-open .local-chatbot-pulse,
+.local-chatbot.is-closing .local-chatbot-pulse {
+    animation: none;
+    opacity: 0;
+}
+
+/* Panel: starts as the launcher circle (same corner) and morphs into the chat. */
+.local-chatbot {
+    --lc-w: min(23rem, calc(100vw - 3rem));
+    --lc-h: min(32rem, calc(100vh - 3rem));
+}
+
+.local-chatbot-panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 4rem;
+    height: 4rem;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--lc) 70%, #fff), var(--lc) 70%);
+    border-radius: 2rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    will-change: width, height;
+    transition:
+        width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        border-radius 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.local-chatbot.is-open .local-chatbot-panel {
+    width: var(--lc-w);
+    height: var(--lc-h);
+    border-radius: 1.25rem;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+    transition:
+        width 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        height 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        border-radius 0.42s ease,
+        box-shadow 0.42s ease;
+}
+
+.local-chatbot-panel[hidden] {
+    display: none;
+}
+
+/* Hero: the robot travels from the launcher circle to the header avatar slot (and back). */
+.local-chatbot-hero {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(255, 255, 255, 0);
+    font-size: 1.7rem;
+    pointer-events: none;
+    transition:
+        left 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        top 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        font-size 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.35s ease;
+}
+
+.local-chatbot.is-open .local-chatbot-hero {
+    left: 1rem;
+    top: 0.85rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.25rem;
+    background: rgba(255, 255, 255, 0.2);
+    transition:
+        left 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        top 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        width 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        height 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        font-size 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        background-color 0.42s ease;
+}
+
+/* Chat content fades in once the shape has grown. */
+.local-chatbot-header,
+.local-chatbot-messages,
+.local-chatbot-contact,
+.local-chatbot-form {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.local-chatbot.is-open .local-chatbot-header,
+.local-chatbot.is-open .local-chatbot-messages,
+.local-chatbot.is-open .local-chatbot-contact,
+.local-chatbot.is-open .local-chatbot-form {
+    opacity: 1;
+    transition: opacity 0.22s ease 0.2s;
+}
+
+.local-chatbot-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--lc), color-mix(in srgb, var(--lc) 70%, #000));
+}
+
+.local-chatbot-avatar {
+    flex: none;
+    width: 2.6rem;
+    height: 2.6rem;
+}
+
+.local-chatbot-heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    line-height: 1.2;
+    min-width: 0;
+}
+
+.local-chatbot-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.local-chatbot-status {
+    font-size: 0.78rem;
+    opacity: 0.9;
+}
+
+.local-chatbot-status::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.local-chatbot .local-chatbot-hbtn {
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    text-shadow: none;
+    font: inherit;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.2s ease;
+}
+
+.local-chatbot .local-chatbot-hbtn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.local-chatbot-hbtn[data-action="reset"]:hover i {
+    animation: local-chatbot-spin 0.5s ease;
+}
+
+/* Messages. */
+.local-chatbot-messages {
+    flex: 1;
+    min-height: 0;
+    overscroll-behavior: contain;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    background: #f4f6f9;
+}
+
+.local-chatbot-msg {
+    max-width: 82%;
+    padding: 0.55rem 0.85rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 0.93rem;
+    line-height: 1.4;
+    animation: local-chatbot-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.local-chatbot-msg.is-user {
+    align-self: flex-end;
+    color: #fff;
+    background: var(--lc);
+    border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+}
+
+.local-chatbot-msg.is-bot {
+    align-self: flex-start;
+    color: #1f2933;
+    background: #fff;
+    border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.local-chatbot-msg.is-error {
+    color: #842029;
+    background: #f8d7da;
+}
+
+.local-chatbot-msg.is-typing {
+    display: flex;
+    gap: 0.28rem;
+    align-items: center;
+    padding: 0.8rem 0.9rem;
+}
+
+.local-chatbot-msg.is-typing span {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #9aa5b1;
+    animation: local-chatbot-dot 1.2s infinite ease-in-out;
+}
+
+.local-chatbot-msg.is-typing span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.local-chatbot-msg.is-typing span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+/* Form. */
+.local-chatbot-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    background: #fff;
+    border-top: 1px solid #e4e7eb;
+}
+
+.local-chatbot-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 1rem;
+    border: 1px solid #d8dde3;
+    border-radius: 999px;
+    background: #f4f6f9;
+    color: #1f2933;
+}
+
+.local-chatbot-form input:focus {
+    outline: none;
+    border-color: var(--lc);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc) 25%, transparent);
+}
+
+.local-chatbot .local-chatbot-send {
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    text-shadow: none;
+    font: inherit;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--lc);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.local-chatbot-send.is-sending i {
+    animation: local-chatbot-fly 0.5s ease;
+}
+
+.local-chatbot-form input:disabled,
+.local-chatbot .local-chatbot-send:disabled,
+.local-chatbot .local-chatbot-contact-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.local-chatbot-send:active {
+    transform: scale(0.92);
+}
+
+.local-chatbot .local-chatbot-send:hover {
+    transform: scale(1.08);
+}
+
+@keyframes local-chatbot-pulse {
+    0% { transform: scale(1); opacity: 0.45; }
+    80%, 100% { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes local-chatbot-spin {
+    to { transform: rotate(-360deg); }
+}
+
+@keyframes local-chatbot-fly {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(6px, -6px); opacity: 0; }
+    51% { transform: translate(-6px, 6px); opacity: 0; }
+    100% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes local-chatbot-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.9); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes local-chatbot-dot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .local-chatbot *,
+    .local-chatbot *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* Contact link, always visible above the input. */
+.local-chatbot-contact {
+    padding: 0.3rem 0.75rem 0;
+    background: #fff;
+    border-top: 1px solid #e4e7eb;
+    text-align: center;
+}
+
+.local-chatbot .local-chatbot-contact-link {
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+    padding: 0.15rem 0.4rem;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--lc);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.local-chatbot .local-chatbot-contact-link:hover {
+    text-decoration: none;
+}
+
+.local-chatbot .local-chatbot-contact-link:focus-visible {
+    outline: 2px solid var(--lc);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+}
+
+.local-chatbot-form[hidden] {
+    display: none;
+}
+
+.local-chatbot-contact + .local-chatbot-form {
+    border-top: 0;
+}
+
+/* Text button offered when the bot could not answer; it opens the contact form. */
+.local-chatbot .local-chatbot-ticket-cta {
+    align-self: flex-start;
+    margin: 0 0 0 0.25rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--lc);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    animation: local-chatbot-in 0.28s ease-out both;
+}
+
+.local-chatbot .local-chatbot-ticket-cta:hover {
+    text-decoration: none;
+}
+
+.local-chatbot .local-chatbot-ticket-cta:focus-visible {
+    outline: 2px solid var(--lc);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+}
+
+/* Contact form card shown inside the conversation. */
+.local-chatbot-ticket {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.85rem;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    animation: local-chatbot-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.local-chatbot-ticket[hidden] {
+    display: none;
+}
+
+.local-chatbot-ticket-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.local-chatbot-ticket-field[hidden] {
+    display: none;
+}
+
+.local-chatbot-field-error {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #b42318;
+}
+
+.local-chatbot-field-error[hidden] {
+    display: none;
+}
+
+.local-chatbot .local-chatbot-ticket-field[data-invalid] input,
+.local-chatbot .local-chatbot-ticket-field[data-invalid] textarea,
+.local-chatbot .local-chatbot-ticket-field[data-invalid] .local-chatbot-select-trigger,
+.local-chatbot .local-chatbot-ticket-field[data-invalid] .local-chatbot-segment {
+    border-color: #b42318;
+}
+
+.local-chatbot-ticket-title {
+    margin: 0 0 0.2rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1f2933;
+}
+
+.local-chatbot-ticket label,
+.local-chatbot-ticket-label {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #52606d;
+}
+
+.local-chatbot .local-chatbot-ticket input,
+.local-chatbot .local-chatbot-ticket textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #d8dde3;
+    border-radius: 0.65rem;
+    background: #f4f6f9;
+    color: #1f2933;
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.local-chatbot .local-chatbot-ticket textarea {
+    resize: vertical;
+    min-height: 5rem;
+    max-height: 10rem;
+}
+
+.local-chatbot .local-chatbot-ticket input:focus,
+.local-chatbot .local-chatbot-ticket textarea:focus {
+    outline: none;
+    border-color: var(--lc);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc) 25%, transparent);
+}
+
+.local-chatbot .local-chatbot-segment {
+    display: flex;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border: 1px solid #d8dde3;
+    border-radius: 0.65rem;
+    background: #f4f6f9;
+}
+
+.local-chatbot .local-chatbot-segment-option {
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    flex: 1;
+    padding: 0.4rem 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #52606d;
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.local-chatbot .local-chatbot-segment-option[aria-checked="true"] {
+    background: var(--lc);
+    color: #fff;
+    font-weight: 600;
+}
+
+.local-chatbot .local-chatbot-segment-option:focus-visible,
+.local-chatbot .local-chatbot-select-trigger:focus-visible {
+    outline: 2px solid var(--lc);
+    outline-offset: 2px;
+}
+
+.local-chatbot-select {
+    position: relative;
+}
+
+.local-chatbot .local-chatbot-select-trigger {
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #d8dde3;
+    border-radius: 0.65rem;
+    background: #f4f6f9;
+    color: #1f2933;
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.local-chatbot .local-chatbot-select-trigger::after {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-left: 0.5rem;
+    border-right: 2px solid #52606d;
+    border-bottom: 2px solid #52606d;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+.local-chatbot .local-chatbot-select-trigger[aria-expanded="true"] {
+    border-color: var(--lc);
+}
+
+.local-chatbot .local-chatbot-select-trigger[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.local-chatbot-select-list {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    left: 0;
+    z-index: 3;
+    max-height: 11rem;
+    margin: 0;
+    padding: 0.25rem;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid #d8dde3;
+    border-radius: 0.65rem;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.local-chatbot-select-list[hidden] {
+    display: none;
+}
+
+.local-chatbot-select-list [role="option"] {
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.45rem;
+    color: #1f2933;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.local-chatbot-select-list [role="option"]:hover,
+.local-chatbot-select-list [role="option"]:focus {
+    outline: none;
+    background: color-mix(in srgb, var(--lc) 12%, #fff);
+}
+
+.local-chatbot-select-list [aria-selected="true"] {
+    color: var(--lc);
+    font-weight: 600;
+}
+
+.local-chatbot-ticket-error {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #b42318;
+}
+
+.local-chatbot-ticket-error[hidden] {
+    display: none;
+}
+
+.local-chatbot-ticket-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+}
+
+.local-chatbot .local-chatbot-ticket-actions button {
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.local-chatbot .local-chatbot-ticket-cancel {
+    border: 1px solid #d8dde3;
+    color: #52606d;
+    background: #fff;
+}
+
+.local-chatbot .local-chatbot-ticket-cancel:hover {
+    background: #f4f6f9;
+}
+
+.local-chatbot .local-chatbot-ticket-submit {
+    border: 1px solid var(--lc);
+    color: #fff;
+    background: var(--lc);
+}
+
+.local-chatbot .local-chatbot-ticket-submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.local-chatbot .local-chatbot-ticket-submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.local-chatbot .local-chatbot-ticket-actions button:focus-visible {
+    outline: 2px solid var(--lc);
+    outline-offset: 2px;
+}
