@@ -26,8 +26,4 @@
             </span>
         </div>
     </div>
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Ir a la Mesa de Ayuda</a>
-    </div>
 @endsection

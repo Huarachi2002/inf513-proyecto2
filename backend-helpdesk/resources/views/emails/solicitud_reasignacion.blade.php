@@ -37,8 +37,4 @@
     <p class="message" style="font-size: 13px; color: #64748b;">
         Por favor ingresa a la plataforma web para autorizar o rechazar esta solicitud de reasignación.
     </p>
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Revisar Solicitud en la Plataforma</a>
-    </div>
 @endsection

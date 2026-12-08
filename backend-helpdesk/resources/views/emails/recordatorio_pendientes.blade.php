@@ -40,8 +40,4 @@
     <p class="message" style="font-size: 13px; color: #475569;">
         Por favor atiende o actualiza el estado de este caso para cumplir con los acuerdos de nivel de servicio (SLA).
     </p>
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Atender Ticket Ahora</a>
-    </div>
 @endsection

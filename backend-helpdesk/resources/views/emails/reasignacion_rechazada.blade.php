@@ -39,8 +39,4 @@
     <p class="message" style="font-size: 13px; color: #475569;">
         El ticket continuará bajo tu responsabilidad según la asignación vigente.
     </p>
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Acceder al Ticket</a>
-    </div>
 @endsection

@@ -32,8 +32,4 @@
     <p class="message" style="font-size: 13px; color: #475569;">
         Hemos elevado una alerta interna de prioridad al equipo para agilizar la resolución de tu solicitud a la brevedad posible.
     </p>
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Consultar Estado de mi Ticket</a>
-    </div>
 @endsection

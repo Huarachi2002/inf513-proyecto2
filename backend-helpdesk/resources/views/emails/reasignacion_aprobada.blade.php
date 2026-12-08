@@ -42,8 +42,4 @@
             {{ $notaResolucion }}
         </div>
     @endif
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Ver Detalles del Ticket</a>
-    </div>
 @endsection

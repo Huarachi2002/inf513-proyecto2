@@ -58,6 +58,7 @@ export default function TicketDetailView() {
   const loading = useTicketsStore((state) => state.loading)
   const error = useTicketsStore((state) => state.error)
   const fetchTicket = useTicketsStore((state) => state.fetchTicket)
+  const refreshTicket = useTicketsStore((state) => state.refreshTicket)
   const changeStatus = useTicketsStore((state) => state.changeStatus)
   const replyTicket = useTicketsStore((state) => state.replyTicket)
   const reassign = useTicketsStore((state) => state.reassign)
@@ -113,6 +114,35 @@ export default function TicketDetailView() {
       fetchTicket(id)
     }
   }, [id, fetchTicket])
+
+  // Polling silencioso para actualizar la conversación y el estado mientras el ticket siga activo
+  useEffect(() => {
+    if (!id || isTicketClosedOrResolved) return
+
+    let inFlight = false
+    const poll = async () => {
+      if (inFlight || document.visibilityState !== 'visible') return
+      inFlight = true
+      try {
+        await refreshTicket(id)
+      } finally {
+        inFlight = false
+      }
+    }
+
+    const intervalId = window.setInterval(poll, 15000)
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        poll()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+
+    return () => {
+      window.clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [id, isTicketClosedOrResolved, refreshTicket])
 
   // Pre-seleccionar la primera transición disponible cuando cambie allowedTransitions
   useEffect(() => {

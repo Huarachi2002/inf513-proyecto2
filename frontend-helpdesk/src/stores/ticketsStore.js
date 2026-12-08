@@ -79,6 +79,33 @@ export const useTicketsStore = create((set, get) => ({
     }
   },
 
+  refreshTicket: async (id) => {
+    try {
+      const { data } = await getTicket(id)
+      const updated = data.data ?? data
+      const current = get().ticket
+      if (!updated) return
+
+      const currentLastMsg = current?.mensajes?.[current.mensajes.length - 1]?.id ?? null
+      const updatedLastMsg = updated?.mensajes?.[updated.mensajes.length - 1]?.id ?? null
+      const changed =
+        !current ||
+        current.id !== updated.id ||
+        current.status !== updated.status ||
+        current.estado !== updated.estado ||
+        (current.mensajes?.length ?? 0) !== (updated.mensajes?.length ?? 0) ||
+        currentLastMsg !== updatedLastMsg ||
+        current.fecha_actualizacion !== updated.fecha_actualizacion ||
+        current.updated_at !== updated.updated_at
+
+      if (changed) {
+        set({ ticket: updated })
+      }
+    } catch {
+      // Silencioso: no interrumpe la vista por un fallo transitorio de red durante el polling
+    }
+  },
+
   changeStatus: async (id, status, comments = '') => {
     try {
       const { data } = await updateStatus(id, { status, comments })

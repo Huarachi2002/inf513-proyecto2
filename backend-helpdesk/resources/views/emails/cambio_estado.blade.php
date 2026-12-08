@@ -43,8 +43,4 @@
             {{ $comments }}
         </div>
     @endif
-
-    <div class="btn-wrapper">
-        <a href="{{ $actionUrl }}" class="btn" target="_blank">Revisar Ticket en el Sistema</a>
-    </div>
 @endsection
