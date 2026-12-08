@@ -107,7 +107,7 @@ La contraseña para todas las cuentas es: **`password`**
   ```bash
   php artisan tinker
   ```
-* **Ejecutar scheduler**:
+* **Ejecutar scheduler (Importante para IMAP) correr en otra consola**:
   ```bash
   php artisan schedule:work
   ```

@@ -206,7 +206,8 @@ class MetricsReportService
         // Tickets asignados a usuarios que ya no son técnicos y tickets sin asignar.
         $knownIds = $technicians->pluck('id')->all();
         foreach ($data as $key => $row) {
-            if ($key === 'none' || in_array($key, $knownIds, true)) {
+            // PHP convierte las claves numéricas (CI) a int; los ids de técnicos son string.
+            if ($key === 'none' || in_array((string) $key, $knownIds, true)) {
                 continue;
             }
             $user = DB::table('usuarios')->where('ci', $key)->first(['nombre', 'apellido']);
